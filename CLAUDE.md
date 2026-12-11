@@ -733,8 +733,9 @@ of it applies to the full demo.
     app is never opened. Before 2026-12-11 the job returned before
     contacting Supabase on non-end dates, which is why the project paused.
     A failed listing turns the run red, and GitHub emails the owner. It needs repo secrets `SUPABASE_URL`,
-    `SUPABASE_SERVICE_KEY` and `SUPABASE_BUCKET`, which the user adds by
-    hand (no `gh` CLI on this Mac). Manual "Run workflow" defaults to
+    `SUPABASE_SERVICE_KEY` and `SUPABASE_BUCKET`, which the user added by
+    hand (no `gh` CLI on this Mac). On 2026-12-11 the user confirmed a
+    manual dry run went green, so the secrets are in place. Manual "Run workflow" defaults to
     `--dry-run`, which only lists.
   - The repo is private, so GitHub's 60-day auto-disable of scheduled
     workflows (public repos only) doesn't apply. It uses a few free
