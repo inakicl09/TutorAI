@@ -670,6 +670,18 @@ test site's `SUPABASE_*`. The ready-to-paste copy is
   highlighted at the top of that role's *Main menu*, plus a plain copy in
   the sidebar. `render_highlighted_how_it_works(cta, body)` now takes
   the texts to show.
+- **"(modelo de IA)" / "(AI model)" labels** (the user's ask, so the
+  visiting teacher doesn't take the assistants for people), showcase
+  only:
+  - after the first mention of Socrates, Logos and Artemis in each
+    showcase guide (guarded by a test);
+  - on the page title (`st.title`);
+  - on the teacher's "Logos" sidebar option;
+  - on the admin's "🤖 Artemis" button.
+
+  The titles and buttons use the `ai_model_suffix` translation key.
+  `screen_logos` itself is unchanged, so the full demo and the test site
+  are unaffected.
 - Tests in `tests/test_translations.py` check that each role guide names
   every screen of its role, and that the tour names real screens and
   buttons. Update the guides when screens change.

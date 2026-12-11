@@ -206,6 +206,7 @@ crear, cambiar o borrar lo que quieras sin afectar a ninguna otra.
         "showcase_teachers_label": "🧑‍🏫 Profesores",
         "showcase_admins_label": "🛡️ Administrador",
         "showcase_enter_button": "Entrar",
+        "ai_model_suffix": "(modelo de IA)",
         "showcase_password_login_header": "O entra con usuario y contraseña, o crea una cuenta nueva",
         "showcase_role_guide_cta": "ℹ️ Guía: qué puedes hacer con esta cuenta",
         "showcase_role_guide_student": """
@@ -768,6 +769,7 @@ create, change or delete anything without affecting any other.
         "showcase_teachers_label": "🧑‍🏫 Teachers",
         "showcase_admins_label": "🛡️ Admin",
         "showcase_enter_button": "Log in",
+        "ai_model_suffix": "(AI model)",
         "showcase_password_login_header": "Or log in with username and password, or create a new account",
         "showcase_role_guide_cta": "ℹ️ Guide: what you can do with this account",
         "showcase_role_guide_student": """

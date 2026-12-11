@@ -615,6 +615,13 @@ else:
 
         screen_ids = [screen_id for screen_id, _ in SCREENS_BY_ROLE[role]]
         screen_labels = [text[label_key] for _, label_key in SCREENS_BY_ROLE[role]]
+        if config.SHOWCASE_MODE:
+            # Mark the screens named after an AI assistant, so a visiting
+            # teacher doesn't take "Logos" for a person or a place.
+            screen_labels = [
+                f"{label} {text['ai_model_suffix']}" if label_key == "screen_logos" else label
+                for label, (_, label_key) in zip(screen_labels, SCREENS_BY_ROLE[role])
+            ]
 
         if role == "admin":
             # Artemis lives behind its own button, past a divider, instead of
@@ -648,7 +655,10 @@ else:
 
             st.divider()
             if st.button(
-                f"🤖 {text['screen_artemis']}", key="artemis_nav_button", use_container_width=True
+                f"🤖 {text['screen_artemis']}"
+                + (f" {text['ai_model_suffix']}" if config.SHOWCASE_MODE else ""),
+                key="artemis_nav_button",
+                use_container_width=True,
             ):
                 st.session_state.admin_screen = "artemis"
 
@@ -723,7 +733,10 @@ else:
                 else:
                     st.error(text["report_bug_empty_error"])
 
-    st.title(config.ASSISTANT_NAMES[role])
+    st.title(
+        config.ASSISTANT_NAMES[role]
+        + (f" {text['ai_model_suffix']}" if config.SHOWCASE_MODE else "")
+    )
 
     def run_proposed_artemis_action(reply: str, text: dict) -> Optional[str]:
         """If Artemis's reply proposes an action, run it immediately and
