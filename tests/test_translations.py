@@ -66,3 +66,25 @@ def test_showcase_tour_names_real_screens_and_buttons():
             "screen_artemis", "showcase_enter_button",
         ):
             assert text[key] in guide, f"{language}: tour doesn't mention {text[key]!r}"
+
+
+def test_showcase_guides_say_the_assistants_are_ai_models():
+    """The user asked for "(AI model)" after the assistants' names in the
+    showcase guides, so a visiting teacher doesn't take them for people:
+    the first mention of each name in each guide carries the label."""
+    import re
+
+    label = {"es": "(modelo de IA)", "en": "(AI model)"}
+    for language, text in translations.TEXT.items():
+        for key in (
+            "showcase_guide_body",
+            "showcase_role_guide_student",
+            "showcase_role_guide_teacher",
+            "showcase_role_guide_admin",
+        ):
+            guide = re.sub(r"\s+", " ", text[key])
+            for name in ("Socrates", "Logos", "Artemis"):
+                first = re.search(rf"(?<!🤖 ){name}", guide)
+                if first:
+                    after = guide[first.end():first.end() + 20].lstrip("*")
+                    assert after.startswith(f" {label[language]}"), f"{language}/{key}/{name}"

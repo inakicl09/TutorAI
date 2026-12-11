@@ -166,10 +166,10 @@ la respuesta, guía al alumno con preguntas y, si se atasca, con pistas
 (un dato, una fórmula, un paso), pero nunca con la solución final.
 
 Hay tres tipos de cuenta, cada una con su propio asistente de IA:
-- 🎓 **Alumno → Socrates**, el tutor socrático.
-- 🧑‍🏫 **Profesor → Logos**, que ayuda a preparar exámenes y a ver en qué
+- 🎓 **Alumno → Socrates** (modelo de IA), el tutor socrático.
+- 🧑‍🏫 **Profesor → Logos** (modelo de IA), que ayuda a preparar exámenes y a ver en qué
   fallan los alumnos.
-- 🛡️ **Administrador → Artemis**, que gestiona la plataforma y hace
+- 🛡️ **Administrador → Artemis** (modelo de IA), que gestiona la plataforma y hace
   cambios cuando se lo pides.
 
 **Cómo entrar:** elige un usuario en cualquiera de las tres listas de
@@ -209,7 +209,7 @@ crear, cambiar o borrar lo que quieras sin afectar a ninguna otra.
         "showcase_password_login_header": "O entra con usuario y contraseña, o crea una cuenta nueva",
         "showcase_role_guide_cta": "ℹ️ Guía: qué puedes hacer con esta cuenta",
         "showcase_role_guide_student": """
-**Como alumno hablas con Socrates**, un tutor que te guía con preguntas
+**Como alumno hablas con Socrates** (modelo de IA), un tutor que te guía con preguntas
 en vez de darte la respuesta.
 - **Menú principal**: tu curso, tu grupo, tus clases y los anuncios de
   tus profesores.
@@ -230,12 +230,12 @@ en vez de darte la respuesta.
   tarjeta de repaso.
 """,
         "showcase_role_guide_teacher": """
-**Como profesor trabajas con Logos**, un asistente para preparar
+**Como profesor trabajas con Logos** (modelo de IA), un asistente para preparar
 exámenes y entender en qué fallan tus alumnos.
 - **Menú principal**: tu código para que los alumnos se unan a tus
   clases, estadísticas y accesos rápidos.
 - **Supervisar alumnos**: lee las conversaciones de tus alumnos con
-  Socrates.
+  Socrates (modelo de IA).
 - **Mis clases**: los cursos y asignaturas que impartes; puedes añadir
   más.
 - **Logos**: sube material de examen en PDF; chatea con Logos para
@@ -250,7 +250,7 @@ exámenes y entender en qué fallan tus alumnos.
 """,
         "showcase_role_guide_admin": """
 **Como administrador gestionas toda la plataforma**, con la ayuda de
-Artemis.
+Artemis (modelo de IA).
 - **Menú principal**: número de alumnos, profesores, clases y grupos.
 - **Añadir usuario**: crea alumnos o profesores.
 - **Profesores** y **Alumnos**: busca y filtra usuarios; consulta sus
@@ -728,10 +728,10 @@ they're stuck, with hints (a fact, a formula, a step), but never the
 final solution.
 
 There are three account types, each with its own AI assistant:
-- 🎓 **Student → Socrates**, the Socratic tutor.
-- 🧑‍🏫 **Teacher → Logos**, which helps prepare tests and see where
+- 🎓 **Student → Socrates** (AI model), the Socratic tutor.
+- 🧑‍🏫 **Teacher → Logos** (AI model), which helps prepare tests and see where
   students struggle.
-- 🛡️ **Admin → Artemis**, which manages the platform and makes changes
+- 🛡️ **Admin → Artemis** (AI model), which manages the platform and makes changes
   when you ask it to.
 
 **How to log in:** choose a user in any of the three lists below and
@@ -771,7 +771,7 @@ create, change or delete anything without affecting any other.
         "showcase_password_login_header": "Or log in with username and password, or create a new account",
         "showcase_role_guide_cta": "ℹ️ Guide: what you can do with this account",
         "showcase_role_guide_student": """
-**As a student you talk to Socrates**, a tutor that guides you with
+**As a student you talk to Socrates** (AI model), a tutor that guides you with
 questions instead of giving you the answer.
 - **Main menu**: your grade, homeroom, classes and your teachers'
   announcements.
@@ -791,12 +791,12 @@ questions instead of giving you the answer.
   to review.
 """,
         "showcase_role_guide_teacher": """
-**As a teacher you work with Logos**, an assistant for preparing tests
+**As a teacher you work with Logos** (AI model), an assistant for preparing tests
 and understanding where your students struggle.
 - **Main menu**: your code for students to join your classes,
   statistics and shortcuts.
 - **Supervise students**: read your students' conversations with
-  Socrates.
+  Socrates (AI model).
 - **My classes**: the grades and subjects you teach; you can add more.
 - **Logos**: upload exam material as PDFs; chat with Logos to draft a
   test or analyse a class's difficulties; generate a multiple-choice
@@ -809,7 +809,8 @@ and understanding where your students struggle.
   Socrates.
 """,
         "showcase_role_guide_admin": """
-**As the admin you manage the whole platform**, with Artemis's help.
+**As the admin you manage the whole platform**, with the help of
+Artemis (AI model).
 - **Main menu**: number of students, teachers, classes and homerooms.
 - **Add user**: create students or teachers.
 - **Teachers** and **Students**: search and filter users; see their
