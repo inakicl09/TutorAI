@@ -660,10 +660,14 @@ def _exchanges_for_subject(subject: str) -> list[tuple[str, str]]:
     return best_exchanges
 
 
+def sample_teacher_usernames() -> list[str]:
+    """The seeded test teachers' usernames (whether or not they exist yet)."""
+    return [f"profesor_test_{index:02d}" for index in range(1, NUM_TEACHERS + 1)]
+
+
 def seed_teachers() -> list[str]:
     teacher_usernames = []
-    for index in range(1, NUM_TEACHERS + 1):
-        username = f"profesor_test_{index:02d}"
+    for username in sample_teacher_usernames():
         teacher_usernames.append(username)
         if users.username_exists(username):
             continue

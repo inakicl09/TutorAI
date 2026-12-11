@@ -23,6 +23,7 @@ import streamlit as st
 from tutorai import (
     announcements,
     artemis_actions,
+    example_exams,
     chat,
     chat_storage,
     classes,
@@ -86,7 +87,18 @@ def prepare_demo_data() -> bool:
         seed_test_data.ensure_public_test_accounts()
         persistence.flush_now()
         return False
-    return seed_test_data.seed_demo_if_empty()
+    seeded = seed_test_data.seed_demo_if_empty()
+    if config.SHOWCASE_MODE:
+        # Example exams already taken by most students, so the exam screens
+        # aren't empty when showing TutorAI. Sample teachers only; a no-op
+        # for exams that already exist.
+        existing_teachers = [
+            username
+            for username in seed_test_data.sample_teacher_usernames()
+            if users.username_exists(username)
+        ]
+        example_exams.seed_example_exams(existing_teachers)
+    return seeded
 
 
 prepare_demo_data()

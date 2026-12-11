@@ -148,7 +148,9 @@ Log in on the test site with the passwords from the secrets text:
 ## Showcase site (to show TutorAI to a teacher)
 
 A third copy, with the same sample data as the full demo: 120 students,
-10 teachers, an admin and their chats. Every feature is available, plus
+10 teachers, an admin and their chats. On top of that, every teacher has
+2 example exams that most of their students have already taken. Every
+feature is available, plus
 guides explaining each one. The login page has three lists, students,
 teachers and admin, to enter any account without a password. It's
 independent: changes made there never reach the other two sites. They are

@@ -178,9 +178,11 @@ ejemplo usan 1234). Para cambiar de usuario, pulsa **↩** en la barra
 lateral. Al entrar verás una guía de lo que puede hacer ese tipo de
 usuario.
 
-**Datos de ejemplo:** 120 alumnos, 10 profesores y un administrador, con
-conversaciones ya hechas. Esta versión es independiente: puedes crear,
-cambiar o borrar lo que quieras sin afectar a ninguna otra.
+**Datos de ejemplo:** 120 alumnos, 10 profesores y un administrador. Cada
+alumno tiene ya varias conversaciones con Socrates, y cada profesor dos
+exámenes de ejemplo que la mayoría de sus alumnos ya ha hecho (con sus
+notas y sus tarjetas de repaso). Esta versión es independiente: puedes
+crear, cambiar o borrar lo que quieras sin afectar a ninguna otra.
 
 **Recorrido sugerido (10 minutos)**
 1. Entra como **alumno**, ve a **Chat**, pulsa **➕ Nuevo chat** y
@@ -737,8 +739,10 @@ press **Log in**. No password needed (every sample account uses 1234).
 To switch user, press **↩** in the sidebar. Once in, you'll see a guide
 to what that type of user can do.
 
-**Sample data:** 120 students, 10 teachers and an admin, with
-conversations already in place. This version is independent: you can
+**Sample data:** 120 students, 10 teachers and an admin. Every student
+already has several conversations with Socrates, and every teacher two
+example tests that most of their students have already taken (with
+their marks and flashcards). This version is independent: you can
 create, change or delete anything without affecting any other.
 
 **Suggested tour (10 minutes)**

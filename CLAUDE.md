@@ -622,7 +622,19 @@ test site's `SUPABASE_*`. The ready-to-paste copy is
 `config.SHOWCASE_MODE` is never on together with `PUBLIC_TEST_MODE`.
 
 - **Data**: the same `seed_demo_if_empty` dataset as the full demo, with
-  every screen of every role available.
+  every screen of every role available. On top of it, the showcase-only
+  `example_exams.seed_example_exams` gives each sample teacher 2
+  hand-written, 5-question multiple-choice exams (`EXAMPLE_EXAMS`, keyed
+  by subject; 14 subjects) on their biggest classes that have one. About
+  70% of each class has already submitted, through the normal
+  `exams.submit_test`, with a per-student "ability", so scores vary and
+  flashcards exist. On the real sample data that's 20 exams, 190
+  submissions and 377 flashcards. It's seeded deterministically with
+  `random.Random` per class, and idempotent. It's called from
+  `prepare_demo_data` for `sample_teacher_usernames()` only, so teachers
+  the visitor creates never get surprise exams. The user asked for
+  example exams per teacher. Students already had example chats (one per
+  linked subject).
 - **Separate and persistent**: `persistence.py` prefixes every object
   with `config.BACKUP_PREFIX` (`"showcase/"` here, `""` on the test
   site). Sharing the test site's bucket therefore can never mix the sites;
