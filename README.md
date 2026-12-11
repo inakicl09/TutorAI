@@ -145,6 +145,25 @@ Log in on the test site with the passwords from the secrets text:
   be lost. Everything older is in the backup, and Supabase also keeps
   hourly copies in `snapshots/`.
 
+## Showcase site (to show TutorAI to a teacher)
+
+A third copy, with the same sample data as the full demo: 120 students,
+10 teachers, an admin and their chats. Every feature is available, plus
+guides explaining each one. The login page has three lists, students,
+teachers and admin, to enter any account without a password. It's
+independent: changes made there never reach the other two sites. They are
+saved in Supabase, in a separate `showcase/` folder.
+
+To create it, use **share.streamlit.io → Create app**:
+- repository `inakicl09/TutorAI`, branch `main`;
+- main file **`streamlit_app_showcase.py`**;
+- an App URL of your choice, e.g. `socratictutordemo-profesora`;
+- **Advanced settings**: Python 3.11, and paste the whole of
+  `TutorAI-secretos-demo-profesora.toml` (on your Desktop) into Secrets.
+
+Anyone with this link can enter as the admin. Only share it with the
+person you're showing it to.
+
 ## Running it on your own computer
 
 ```

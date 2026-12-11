@@ -93,9 +93,13 @@ def _marker_path() -> str:
 
 
 def _object_url(object_name: str) -> str:
+    """Every object this module reads or writes lives under
+    config.BACKUP_PREFIX ("" for the test site, "showcase/" for the
+    showcase site), so two sites sharing a bucket never touch each
+    other's backups."""
     return (
         f"{config.SUPABASE_URL}/storage/v1/object/"
-        f"{config.SUPABASE_BUCKET}/{object_name}"
+        f"{config.SUPABASE_BUCKET}/{config.BACKUP_PREFIX}{object_name}"
     )
 
 

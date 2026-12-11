@@ -42,6 +42,17 @@ NUM_CHUNKS_TO_RETRIEVE = 4
 # everywhere else (local runs, the full demo), which behave as before.
 PUBLIC_TEST_MODE = os.environ.get("TUTORAI_PUBLIC_TEST", "") == "1"
 PUBLIC_TEST_TEACHER_USERNAME = "profesor_tutorai"
+
+# --- Showcase site (a third Streamlit Cloud app on the same repo) ---
+# Switched on by the TUTORAI_SHOWCASE = "1" secret: the full demo's data
+# and features, for showing TutorAI to a teacher, plus guides explaining
+# every function and a log-in-as-anyone section split into students /
+# teachers / admin. Never combined with the public test site.
+SHOWCASE_MODE = os.environ.get("TUTORAI_SHOWCASE", "") == "1" and not PUBLIC_TEST_MODE
+# persistence.py stores the showcase's backups under this folder of the
+# bucket, so even sharing the test site's Supabase secrets, the two sites'
+# databases can never mix (the test site's backups hold real testers).
+BACKUP_PREFIX = "showcase/" if SHOWCASE_MODE else ""
 PUBLIC_TEST_ADMIN_USERNAME = "admin"
 # Private passwords for the site owner's own accounts on the test site.
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")

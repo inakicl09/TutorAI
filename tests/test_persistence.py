@@ -180,3 +180,17 @@ def test_auth_headers_support_both_supabase_key_styles(monkeypatch, key, expects
 )
 def test_clean_supabase_url_keeps_only_the_project_base(raw):
     assert config.clean_supabase_url(raw) == "https://abc.supabase.co"
+
+
+def test_showcase_backups_live_in_their_own_folder(configured, monkeypatch):
+    """The showcase site may share the test site's Supabase secrets; its
+    backups must still never read or overwrite the test site's (which hold
+    real testers' data)."""
+    monkeypatch.setattr(config, "BACKUP_PREFIX", "showcase/")
+    assert persistence._object_url("tutorai.db").endswith(
+        "/storage/v1/object/tutorai-backups/showcase/tutorai.db"
+    )
+    monkeypatch.setattr(config, "BACKUP_PREFIX", "")
+    assert persistence._object_url("tutorai.db").endswith(
+        "/storage/v1/object/tutorai-backups/tutorai.db"
+    )

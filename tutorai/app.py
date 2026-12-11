@@ -158,6 +158,12 @@ with st.sidebar:
     if config.PUBLIC_TEST_MODE and st.session_state.username is not None:
         with st.expander(text["how_it_works_header"]):
             st.markdown(text["how_it_works_body"])
+    # Showcase site: a guide to what the logged-in account type can do.
+    if config.SHOWCASE_MODE and st.session_state.username is not None:
+        _guide_user = users.get_user(st.session_state.username)
+        if _guide_user:
+            with st.expander(text["showcase_role_guide_cta"]):
+                st.markdown(text[f"showcase_role_guide_{_guide_user['role']}"])
 
 
 # Amber border + tinted background + a pulse until the guide is opened (none
@@ -224,15 +230,58 @@ HIGHLIGHT_BUTTON_CSS = """
 """
 
 
-def render_highlighted_how_it_works() -> None:
-    """The how-it-works guide, made to stand out (it glows until opened) so
-    testers read it. Shown at the top of the login page and of the
-    student's Main menu on the test site -- never both in one run, so the
-    container key is unique."""
+def render_highlighted_how_it_works(
+    cta: Optional[str] = None, body: Optional[str] = None
+) -> None:
+    """A guide made to stand out (it glows until opened) so people read it.
+    Defaults to the test site's how-it-works guide; the showcase site
+    passes its own guides. Shown at the top of the login page and of a
+    Main menu -- never twice in one run, so the container key is unique."""
     st.markdown(HOW_IT_WORKS_HIGHLIGHT_CSS, unsafe_allow_html=True)
     with st.container(key="how_it_works_highlight"):
-        with st.expander(text["how_it_works_cta"]):
-            st.markdown(text["how_it_works_body"])
+        with st.expander(cta or text["how_it_works_cta"]):
+            st.markdown(body or text["how_it_works_body"])
+
+
+def render_showcase_role_logins() -> None:
+    """Showcase site: log in as any sample user without a password, with
+    one list per account type (students show their grade), so the person
+    being shown TutorAI can tell the user types apart at a glance."""
+    st.subheader(text["showcase_login_header"])
+    st.caption(text["showcase_login_caption"])
+    groups = [
+        ("student", "showcase_students_label"),
+        ("teacher", "showcase_teachers_label"),
+        ("admin", "showcase_admins_label"),
+    ]
+    for column, (account_role, label_key) in zip(st.columns(3), groups):
+        accounts = users.list_all_users(role=account_role)
+        with column:
+            with st.container(border=True):
+                st.markdown(f"**{text[label_key]}**")
+                if not accounts:
+                    st.caption("—")
+                    continue
+                grade_of = {account["username"]: account["grade"] for account in accounts}
+                chosen_username = st.selectbox(
+                    text[label_key],
+                    [account["username"] for account in accounts],
+                    format_func=(
+                        (lambda name, grades=grade_of: f"{name} · {grades[name]}")
+                        if account_role == "student"
+                        else str
+                    ),
+                    key=f"showcase_login_{account_role}",
+                    label_visibility="collapsed",
+                )
+                if st.button(
+                    text["showcase_enter_button"],
+                    key=f"showcase_enter_{account_role}",
+                    type="primary",
+                    use_container_width=True,
+                ):
+                    log_in_as(chosen_username)
+                    st.rerun()
 
 # Same amber look as the how-it-works guide, for the feedback form box: the
 # form is what the user's research project depends on. The box is the
@@ -373,6 +422,14 @@ if st.session_state.username is None:
             st.info(text["public_test_intro"])
             # Signup first, so it's what a new tester lands on.
             auth_options = [text["signup_tab"], text["login_tab"]]
+        elif config.SHOWCASE_MODE:
+            render_highlighted_how_it_works(
+                text["showcase_guide_cta"], text["showcase_guide_body"]
+            )
+            render_showcase_role_logins()
+            st.divider()
+            st.markdown(f"**{text['showcase_password_login_header']}**")
+            auth_options = [text["login_tab"], text["signup_tab"]]
         else:
             auth_options = [text["login_tab"], text["signup_tab"]]
 
@@ -432,7 +489,7 @@ if st.session_state.username is None:
     if config.PUBLIC_TEST_MODE:
         st.divider()
         render_feedback_link()
-    else:
+    elif not config.SHOWCASE_MODE:  # the showcase has its own, per account type
         # --- TEMPORARY: remove this block once the project is finished ---
         # Lets you log in as any existing user without a password, purely
         # for testing different roles quickly. Never shown on the public
@@ -789,6 +846,10 @@ else:
 
     if role == "admin":
         if screen == "main_menu":
+            if config.SHOWCASE_MODE:
+                render_highlighted_how_it_works(
+                    text["showcase_role_guide_cta"], text["showcase_role_guide_admin"]
+                )
             st.write(text["welcome_message"].format(username=st.session_state.username))
 
             all_users = users.list_all_users()
@@ -1213,6 +1274,10 @@ else:
 
     elif role == "teacher":
         if screen == "main_menu":
+            if config.SHOWCASE_MODE:
+                render_highlighted_how_it_works(
+                    text["showcase_role_guide_cta"], text["showcase_role_guide_teacher"]
+                )
             st.write(text["welcome_message"].format(username=st.session_state.username))
             st.write(f"{text['join_code_label']}: `{current_user['join_code']}`")
 
@@ -1879,6 +1944,10 @@ else:
                 if st.button(text["go_to_chat_button"], key="go_to_chat", type="primary"):
                     st.session_state.pending_screen_id = "chat"
                     st.rerun()
+            elif config.SHOWCASE_MODE:
+                render_highlighted_how_it_works(
+                    text["showcase_role_guide_cta"], text["showcase_role_guide_student"]
+                )
             st.write(text["welcome_message"].format(username=st.session_state.username))
             st.write(f"{text['grade_label']}: {current_user['grade']}")
             st.write(f"{text['homeroom_label']}: {current_user['homeroom_name'] or '—'}")

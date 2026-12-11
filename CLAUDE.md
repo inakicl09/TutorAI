@@ -22,6 +22,11 @@ see "Public test site" below) never shows the block: `app.py` only renders
 it when `config.PUBLIC_TEST_MODE` is off. That site holds real testers'
 accounts, so the dropdown must never appear there.
 
+The **showcase site** (third Cloud app, `TUTORAI_SHOWCASE = "1"`, see
+"Showcase site" below) replaces the single dropdown with three, one per
+account type (`render_showcase_role_logins`). That's acceptable only
+because it, too, holds nothing but the seeded sample accounts.
+
 ## What this is
 
 A Socratic tutoring app for Spanish secondary school students (1º ESO to
@@ -604,6 +609,41 @@ a live check showed old password copies surviving a push.
     available right after every reply. In AppTest, the run that follows
     that rerun can show a stale extra bubble; a fresh load shows the
     correct messages.
+
+## Showcase site (third Streamlit Cloud app)
+
+Added 2026-12-11. The user wanted to show every TutorAI capability to a
+teacher, on a copy with the full demo's data that she can freely change,
+kept separate from the original. Main file `streamlit_app_showcase.py`
+(another identical entry file, for the same Cloud reason as above);
+secrets `TUTORAI_SHOWCASE = "1"`, `GROQ_API_KEY`, `SECRET_KEY` and the
+test site's `SUPABASE_*`. The ready-to-paste copy is
+`~/Desktop/TutorAI-secretos-demo-profesora.toml`; never commit it.
+`config.SHOWCASE_MODE` is never on together with `PUBLIC_TEST_MODE`.
+
+- **Data**: the same `seed_demo_if_empty` dataset as the full demo, with
+  every screen of every role available.
+- **Separate and persistent**: `persistence.py` prefixes every object
+  with `config.BACKUP_PREFIX` (`"showcase/"` here, `""` on the test
+  site). Sharing the test site's bucket therefore can never mix the sites;
+  the test site's backups hold real testers. `project_end` lists only the
+  root and `snapshots/`, so the 2027-06-30 wipe leaves `showcase/` alone.
+  With Supabase unreachable (e.g. the free project paused), the showcase
+  still opens with fresh seeded data and simply doesn't save; this was
+  simulated.
+- **Login page**: the highlighted `showcase_guide_body` (what TutorAI is,
+  the three roles and assistants, how to log in, a 10-minute tour), then
+  `render_showcase_role_logins`: three bordered columns 🎓 Alumnos
+  (shown as "username · grade"), 🧑‍🏫 Profesores and 🛡️ Administrador,
+  each with its own "Entrar" button. The normal password login/signup
+  form follows. The old single dev dropdown is not shown here.
+- **After login**: a role guide (`showcase_role_guide_{student,teacher,admin}`)
+  highlighted at the top of that role's *Main menu*, plus a plain copy in
+  the sidebar. `render_highlighted_how_it_works(cta, body)` now takes
+  the texts to show.
+- Tests in `tests/test_translations.py` check that each role guide names
+  every screen of its role, and that the tour names real screens and
+  buttons. Update the guides when screens change.
 
 ### Privacy / consent on the test site (added 2026-11-24, user in Madrid)
 The user asked for a consent box and "any other legal things". Real

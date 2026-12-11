@@ -158,6 +158,107 @@ una herramienta de estudio y no sustituye a tu profesor.
             "disponibles y Socrates adaptará sus explicaciones a tu nivel."
         ),
         "signup_back_button": "← Volver",
+        "showcase_guide_cta": "👉 Empieza aquí: guía de la demostración de TutorAI (2 minutos)",
+        "showcase_guide_body": """
+**¿Qué es TutorAI?** Un tutor de inteligencia artificial para alumnos de
+1º ESO a 2º Bachillerato que sigue el **método socrático**: en vez de dar
+la respuesta, guía al alumno con preguntas y, si se atasca, con pistas
+(un dato, una fórmula, un paso), pero nunca con la solución final.
+
+Hay tres tipos de cuenta, cada una con su propio asistente de IA:
+- 🎓 **Alumno → Socrates**, el tutor socrático.
+- 🧑‍🏫 **Profesor → Logos**, que ayuda a preparar exámenes y a ver en qué
+  fallan los alumnos.
+- 🛡️ **Administrador → Artemis**, que gestiona la plataforma y hace
+  cambios cuando se lo pides.
+
+**Cómo entrar:** elige un usuario en cualquiera de las tres listas de
+abajo y pulsa **Entrar**. No hace falta contraseña (todas las cuentas de
+ejemplo usan 1234). Para cambiar de usuario, pulsa **↩** en la barra
+lateral. Al entrar verás una guía de lo que puede hacer ese tipo de
+usuario.
+
+**Datos de ejemplo:** 120 alumnos, 10 profesores y un administrador, con
+conversaciones ya hechas. Esta versión es independiente: puedes crear,
+cambiar o borrar lo que quieras sin afectar a ninguna otra.
+
+**Recorrido sugerido (10 minutos)**
+1. Entra como **alumno**, ve a **Chat**, pulsa **➕ Nuevo chat** y
+   pregunta algo, por ejemplo "No entiendo cómo resolver 2x + 3 = 11".
+   Prueba **💡 Estoy atascado, dame una pista** y el **🎯 objetivo**.
+2. Entra como **profesor**: en **Supervisar alumnos** verás los chats de
+   sus alumnos. En **Logos**, genera un examen tipo test y publícalo, o
+   pide un análisis de las dificultades de una clase.
+3. Vuelve a entrar como uno de sus alumnos: el examen aparece en
+   **Exámenes**, y cada pregunta fallada se convierte en una de sus
+   **Tarjetas** de repaso.
+4. Entra como **administrador**, gestiona usuarios y clases, y pídele a
+   **🤖 Artemis** algo como "crea un alumno de 2º ESO llamado ana_prueba".
+""",
+        "showcase_login_header": "🔑 Entrar como usuario de ejemplo",
+        "showcase_login_caption": (
+            "Elige un usuario en cualquiera de las tres listas y pulsa **Entrar**. "
+            "No hace falta contraseña."
+        ),
+        "showcase_students_label": "🎓 Alumnos",
+        "showcase_teachers_label": "🧑‍🏫 Profesores",
+        "showcase_admins_label": "🛡️ Administrador",
+        "showcase_enter_button": "Entrar",
+        "showcase_password_login_header": "O entra con usuario y contraseña, o crea una cuenta nueva",
+        "showcase_role_guide_cta": "ℹ️ Guía: qué puedes hacer con esta cuenta",
+        "showcase_role_guide_student": """
+**Como alumno hablas con Socrates**, un tutor que te guía con preguntas
+en vez de darte la respuesta.
+- **Menú principal**: tu curso, tu grupo, tus clases y los anuncios de
+  tus profesores.
+- **Chat**: pulsa **➕ Nuevo chat**, elige la asignatura y pregunta. Puedes
+  fijar un **🎯 objetivo** y pulsar **💡 Estoy atascado, dame una pista**
+  si te atascas.
+- **Ejercicios**: los ejercicios que publica tu profesor; con un clic los
+  trabajas en un chat con Socrates.
+- **Notas**: las respuestas que guardas con **Guardar nota** en el chat.
+- **Mi progreso**: cuántos chats y mensajes llevas.
+- **Vincular profesor**: únete a la clase de un profesor buscándolo o con
+  su código.
+- **Material**: sube tus apuntes en PDF para que Socrates los use al
+  responder.
+- **Exámenes**: los exámenes tipo test que publican tus profesores,
+  corregidos al momento.
+- **Tarjetas**: cada pregunta que fallas en un examen se convierte en una
+  tarjeta de repaso.
+""",
+        "showcase_role_guide_teacher": """
+**Como profesor trabajas con Logos**, un asistente para preparar
+exámenes y entender en qué fallan tus alumnos.
+- **Menú principal**: tu código para que los alumnos se unan a tus
+  clases, estadísticas y accesos rápidos.
+- **Supervisar alumnos**: lee las conversaciones de tus alumnos con
+  Socrates.
+- **Mis clases**: los cursos y asignaturas que impartes; puedes añadir
+  más.
+- **Logos**: sube material de examen en PDF; chatea con Logos para
+  redactar un examen o analizar las dificultades de una clase; genera un
+  examen tipo test, publícalo y revisa las respuestas de cada alumno
+  pregunta a pregunta.
+- **Banco de preguntas**: guarda preguntas sueltas para que Logos las
+  tenga en cuenta al redactar exámenes.
+- **Anuncios**: publica avisos que ven los alumnos de una clase.
+- **Ejercicios**: publica ejercicios que tus alumnos pueden trabajar con
+  Socrates.
+""",
+        "showcase_role_guide_admin": """
+**Como administrador gestionas toda la plataforma**, con la ayuda de
+Artemis.
+- **Menú principal**: número de alumnos, profesores, clases y grupos.
+- **Añadir usuario**: crea alumnos o profesores.
+- **Profesores** y **Alumnos**: busca y filtra usuarios; consulta sus
+  clases y su contraseña, cámbiala, vincula o desvincula alumnos de una
+  clase, o borra cuentas.
+- **Reportes de errores**: los errores que envían los usuarios.
+- **🤖 Artemis** (botón de la barra lateral): pídele en lenguaje normal
+  cosas como "crea un alumno de 2º ESO llamado ana_prueba" y lo hace por
+  ti.
+""",
         "feedback_button": "📝 Rellenar formulario",
         "feedback_caption": (
             "⭐ **Muy importante para el proyecto:** cuando hayas probado "
@@ -616,6 +717,105 @@ It's a study tool, not a replacement for your teacher.
             "available, and Socrates will match its explanations to your level."
         ),
         "signup_back_button": "← Back",
+        "showcase_guide_cta": "👉 Start here: guide to the TutorAI demo (2 minutes)",
+        "showcase_guide_body": """
+**What is TutorAI?** An artificial-intelligence tutor for students from
+1º ESO to 2º Bachillerato that follows the **Socratic method**: instead
+of giving the answer, it guides the student with questions and, when
+they're stuck, with hints (a fact, a formula, a step), but never the
+final solution.
+
+There are three account types, each with its own AI assistant:
+- 🎓 **Student → Socrates**, the Socratic tutor.
+- 🧑‍🏫 **Teacher → Logos**, which helps prepare tests and see where
+  students struggle.
+- 🛡️ **Admin → Artemis**, which manages the platform and makes changes
+  when you ask it to.
+
+**How to log in:** choose a user in any of the three lists below and
+press **Log in**. No password needed (every sample account uses 1234).
+To switch user, press **↩** in the sidebar. Once in, you'll see a guide
+to what that type of user can do.
+
+**Sample data:** 120 students, 10 teachers and an admin, with
+conversations already in place. This version is independent: you can
+create, change or delete anything without affecting any other.
+
+**Suggested tour (10 minutes)**
+1. Log in as a **student**, go to **Chat**, press **➕ New chat** and ask
+   something, e.g. "I don't understand how to solve 2x + 3 = 11". Try
+   **💡 I'm stuck, give me a hint** and the **🎯 goal**.
+2. Log in as a **teacher**: **Supervise students** shows their students'
+   chats. In **Logos**, generate a multiple-choice test and publish it,
+   or ask for an analysis of a class's difficulties.
+3. Log back in as one of their students: the test appears under
+   **Tests**, and every question they get wrong becomes one of their
+   **Flashcards**.
+4. Log in as the **admin**, manage users and classes, and ask
+   **🤖 Artemis** something like "create a 2º ESO student called
+   ana_prueba".
+""",
+        "showcase_login_header": "🔑 Log in as a sample user",
+        "showcase_login_caption": (
+            "Choose a user in any of the three lists and press **Log in**. "
+            "No password needed."
+        ),
+        "showcase_students_label": "🎓 Students",
+        "showcase_teachers_label": "🧑‍🏫 Teachers",
+        "showcase_admins_label": "🛡️ Admin",
+        "showcase_enter_button": "Log in",
+        "showcase_password_login_header": "Or log in with username and password, or create a new account",
+        "showcase_role_guide_cta": "ℹ️ Guide: what you can do with this account",
+        "showcase_role_guide_student": """
+**As a student you talk to Socrates**, a tutor that guides you with
+questions instead of giving you the answer.
+- **Main menu**: your grade, homeroom, classes and your teachers'
+  announcements.
+- **Chat**: press **➕ New chat**, pick the subject and ask. You can set a
+  **🎯 goal** and press **💡 I'm stuck, give me a hint** when stuck.
+- **Exercises**: exercises your teacher publishes; one click takes them
+  into a chat with Socrates.
+- **Notes**: replies you save with **Save note** in the chat.
+- **My progress**: how many chats and messages you have.
+- **Link teacher**: join a teacher's class by searching for them or with
+  their code.
+- **Material**: upload your notes as PDFs so Socrates uses them in its
+  answers.
+- **Tests**: multiple-choice tests your teachers publish, marked
+  instantly.
+- **Flashcards**: every test question you get wrong becomes a flashcard
+  to review.
+""",
+        "showcase_role_guide_teacher": """
+**As a teacher you work with Logos**, an assistant for preparing tests
+and understanding where your students struggle.
+- **Main menu**: your code for students to join your classes,
+  statistics and shortcuts.
+- **Supervise students**: read your students' conversations with
+  Socrates.
+- **My classes**: the grades and subjects you teach; you can add more.
+- **Logos**: upload exam material as PDFs; chat with Logos to draft a
+  test or analyse a class's difficulties; generate a multiple-choice
+  test, publish it and review each student's answers question by
+  question.
+- **Question bank**: save individual questions for Logos to take into
+  account when drafting tests.
+- **Announcements**: post notices for a class's students.
+- **Exercises**: publish exercises your students can work on with
+  Socrates.
+""",
+        "showcase_role_guide_admin": """
+**As the admin you manage the whole platform**, with Artemis's help.
+- **Main menu**: number of students, teachers, classes and homerooms.
+- **Add user**: create students or teachers.
+- **Teachers** and **Students**: search and filter users; see their
+  classes and password, change it, link or unlink students from a class,
+  or delete accounts.
+- **Bug reports**: bugs users send in.
+- **🤖 Artemis** (sidebar button): ask it in plain language for things
+  like "create a 2º ESO student called ana_prueba" and it does it for
+  you.
+""",
         "feedback_button": "📝 Fill in the form",
         "feedback_caption": (
             "⭐ **Very important for the project:** once you've tried "
