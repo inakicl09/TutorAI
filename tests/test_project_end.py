@@ -124,3 +124,34 @@ def test_cli_on_the_end_date_deletes_backups(configured, monkeypatch):
     ), patch("tutorai.project_end.requests.delete", return_value=_ok()) as mock_delete:
         project_end.main()
     mock_delete.assert_called_once()
+
+
+
+def test_daily_run_contacts_supabase_even_before_the_end_date(configured, monkeypatch, capsys):
+    """Keeps the free project from being paused for inactivity."""
+    monkeypatch.setattr(config, "PROJECT_END_DATE", "2999-01-01")
+    monkeypatch.setattr("sys.argv", ["project_end"])
+    with patch(
+        "tutorai.project_end.requests.post",
+        side_effect=_listing({"": [{"name": "tutorai.db", "id": "1"}]}),
+    ) as mock_list, patch("tutorai.project_end.requests.get") as mock_rest, patch(
+        "tutorai.project_end.requests.delete"
+    ) as mock_delete:
+        project_end.main()
+
+    assert mock_list.called
+    assert mock_rest.call_args.args[0].endswith("/rest/v1/")
+    mock_delete.assert_not_called()
+    assert "keeps the free project awake" in capsys.readouterr().out
+
+
+def test_daily_run_fails_loudly_when_supabase_is_unreachable(configured, monkeypatch):
+    import requests
+
+    monkeypatch.setattr(config, "PROJECT_END_DATE", "2999-01-01")
+    monkeypatch.setattr("sys.argv", ["project_end"])
+    with patch(
+        "tutorai.project_end.requests.post", side_effect=requests.ConnectionError("paused")
+    ):
+        with pytest.raises(requests.ConnectionError):
+            project_end.main()

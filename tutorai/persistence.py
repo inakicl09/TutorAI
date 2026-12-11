@@ -44,6 +44,8 @@ import requests
 from tutorai import config
 
 SYNC_INTERVAL_SECONDS = 15
+# After a failed startup restore, how often page loads may try again.
+RESTORE_RETRY_INTERVAL_SECONDS = 60
 SNAPSHOT_INTERVAL_SECONDS = 60 * 60
 REQUEST_TIMEOUT_SECONDS = 30
 LATEST_OBJECT_NAME = "tutorai.db"
@@ -59,6 +61,14 @@ _last_success_time: Optional[float] = None
 # Set by project_end once the test site has closed: from then on nothing
 # is ever restored or uploaded again by this process.
 _permanently_disabled = False
+# The startup restore failed (e.g. the free Supabase project was paused)
+# and no later retry has succeeded yet -- see retry_restore_if_needed.
+_restore_failed = False
+# Local DB file signature right after startup, while _restore_failed: if
+# it's still the same, nobody has changed anything since, so loading the
+# backup over it loses nothing.
+_offline_baseline = None
+_last_retry_time = 0.0
 
 
 def is_configured() -> bool:
@@ -144,8 +154,9 @@ def _mark_local_copy_trusted() -> None:
 
 
 def _fail(message: str) -> str:
-    global _uploads_enabled, _last_error
+    global _uploads_enabled, _last_error, _restore_failed
     _uploads_enabled = False
+    _restore_failed = True
     _last_error = message
     if os.path.exists(_marker_path()):
         os.remove(_marker_path())
@@ -169,6 +180,15 @@ def restore_on_startup() -> str:
         _last_error = None
         return "kept_local"
 
+    return _fetch_and_apply_backup(overwrite_local=True)
+
+
+def _fetch_and_apply_backup(overwrite_local: bool) -> str:
+    """Download the backup and, if allowed, put it in place of the local
+    database; then turn uploads on. Returns "restored", "fresh" (no backup
+    exists yet), "failed", or "conflict" (a backup exists but
+    overwrite_local is False, so nothing was changed)."""
+    global _uploads_enabled, _last_error, _last_uploaded_signature, _restore_failed
     try:
         response = requests.get(
             _object_url(LATEST_OBJECT_NAME),
@@ -182,6 +202,17 @@ def restore_on_startup() -> str:
         content = response.content
         if not content.startswith(SQLITE_HEADER):
             return _fail("The backup in Supabase isn't a valid SQLite file.")
+        if not overwrite_local:
+            _uploads_enabled = False
+            _restore_failed = False  # stop retrying: this needs a person
+            _last_error = (
+                "Supabase is reachable again, but changes were made here while it "
+                "wasn't, so the saved copy was NOT loaded over them and nothing is "
+                "being saved. Reboot the app (share.streamlit.io → ⋮ → Reboot app) "
+                "to go back to the saved copy; changes made while Supabase was "
+                "down will be lost."
+            )
+            return "conflict"
         db_dir = os.path.dirname(config.DB_PATH) or "."
         os.makedirs(db_dir, exist_ok=True)
         file_descriptor, temp_path = tempfile.mkstemp(dir=db_dir, suffix=".restore")
@@ -190,6 +221,7 @@ def restore_on_startup() -> str:
         os.replace(temp_path, config.DB_PATH)
         _mark_local_copy_trusted()
         _uploads_enabled = True
+        _restore_failed = False
         _last_error = None
         _last_uploaded_signature = _file_signature(config.DB_PATH)
         return "restored"
@@ -199,6 +231,7 @@ def restore_on_startup() -> str:
         # all the data there is, so it's safe to start uploading it.
         _mark_local_copy_trusted()
         _uploads_enabled = True
+        _restore_failed = False
         _last_error = None
         return "fresh"
 
@@ -206,6 +239,44 @@ def restore_on_startup() -> str:
         f"Supabase answered HTTP {response.status_code} when restoring the database "
         "(is the project paused, or a secret wrong?)."
     )
+
+
+def retry_restore_if_needed() -> Optional[str]:
+    """Called on every page load. If the startup restore failed (typically
+    because the free Supabase project was paused), try again at most every
+    RESTORE_RETRY_INTERVAL_SECONDS, so the site reconnects by itself as
+    soon as Supabase is back -- no reboot needed.
+
+    The backup is only loaded over the local database if nothing has
+    changed locally since startup (nobody signed up, chatted, logged in...);
+    otherwise it would throw those changes away, so it stops and tells the
+    admin instead (see the "conflict" message). Returns the attempt's
+    result, or None if no attempt was made.
+    """
+    global _offline_baseline, _last_retry_time
+    if not _restore_failed or _permanently_disabled or not is_configured():
+        return None
+    if not _lock.acquire(blocking=False):
+        return None  # another session is retrying (or uploading) right now
+    try:
+        if not _restore_failed:
+            return None
+        signature = (
+            _file_signature(config.DB_PATH) if os.path.exists(config.DB_PATH) else None
+        )
+        if _offline_baseline is None:
+            # First page load after the failed start: this is the state
+            # startup left the database in.
+            _offline_baseline = signature
+        if time.time() - _last_retry_time < RESTORE_RETRY_INTERVAL_SECONDS:
+            return None
+        _last_retry_time = time.time()
+        result = _fetch_and_apply_backup(overwrite_local=signature == _offline_baseline)
+    finally:
+        _lock.release()
+    if result in ("restored", "fresh"):
+        start_background_sync()
+    return result
 
 
 def _consistent_copy_bytes() -> bytes:

@@ -1,9 +1,12 @@
-# Deletes the public test site's Supabase backups on/after its end date
-# (config.PROJECT_END_DATE, 30 June 2027), even if nobody ever opens the
-# site again. Before that date each daily run just checks and exits.
+# Runs daily. Every run contacts Supabase, which keeps the free project
+# from being paused after a week without activity (a paused project stops
+# the sites saving). On/after the test site's end date
+# (config.PROJECT_END_DATE, 30 June 2027) it also deletes the test site's
+# Supabase backups, even if nobody ever opens the site again.
+# A red run means Supabase couldn't be reached or a secret is missing.
 # See tutorai/project_end.py. Needs three repository secrets:
 # SUPABASE_URL, SUPABASE_SERVICE_KEY, SUPABASE_BUCKET.
-name: Delete test-site data on the end date
+name: Keep Supabase awake + delete test-site data on the end date
 
 on:
   schedule:

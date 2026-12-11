@@ -17,6 +17,12 @@ def reset_persistence_state(monkeypatch):
     monkeypatch.setattr(persistence, "_last_uploaded_signature", None)
     monkeypatch.setattr(persistence, "_last_snapshot_time", 0.0)
     monkeypatch.setattr(persistence, "_last_error", None)
+    monkeypatch.setattr(persistence, "_restore_failed", False)
+    monkeypatch.setattr(persistence, "_offline_baseline", None)
+    monkeypatch.setattr(persistence, "_last_retry_time", 0.0)
+    monkeypatch.setattr(persistence, "_permanently_disabled", False)
+    # Retries must never start the real background upload thread in tests.
+    monkeypatch.setattr(persistence, "start_background_sync", lambda: None)
 
 
 @pytest.fixture
@@ -194,3 +200,79 @@ def test_showcase_backups_live_in_their_own_folder(configured, monkeypatch):
     assert persistence._object_url("tutorai.db").endswith(
         "/storage/v1/object/tutorai-backups/tutorai.db"
     )
+
+
+
+def _backup_bytes_with(username: str) -> bytes:
+    """A real SQLite backup holding one student, built in a scratch DB."""
+    import tempfile
+
+    from tutorai import db
+
+    original_path = config.DB_PATH
+    config.DB_PATH = os.path.join(tempfile.mkdtemp(), "remote.db")
+    try:
+        db.init_db()
+        users.create_student(username, "pw", "1º ESO")
+        with open(config.DB_PATH, "rb") as backup_file:
+            return backup_file.read()
+    finally:
+        config.DB_PATH = original_path
+
+
+def test_site_reconnects_by_itself_once_supabase_is_back(configured):
+    remote = _backup_bytes_with("tester_guardado")
+    with patch("tutorai.persistence.requests.get", side_effect=requests.ConnectionError("paused")):
+        assert persistence.restore_on_startup() == "failed"
+        # First page load: still down.
+        assert persistence.retry_restore_if_needed() == "failed"
+    assert not persistence.uploads_enabled()
+
+    persistence._last_retry_time = 0.0  # pretend a minute has passed
+    with patch("tutorai.persistence.requests.get", return_value=_response(200, remote)):
+        assert persistence.retry_restore_if_needed() == "restored"
+
+    assert persistence.uploads_enabled()
+    assert persistence.get_last_error() is None
+    assert users.verify_login("tester_guardado", "pw")
+    # Reconnected: no more retries.
+    with patch("tutorai.persistence.requests.get") as mock_get:
+        assert persistence.retry_restore_if_needed() is None
+    mock_get.assert_not_called()
+
+
+def test_retries_wait_between_attempts(configured):
+    with patch("tutorai.persistence.requests.get", side_effect=requests.ConnectionError("paused")):
+        persistence.restore_on_startup()
+        persistence.retry_restore_if_needed()
+    with patch("tutorai.persistence.requests.get") as mock_get:
+        assert persistence.retry_restore_if_needed() is None  # within the interval
+    mock_get.assert_not_called()
+
+
+def test_backup_is_not_loaded_over_changes_made_while_offline(configured):
+    remote = _backup_bytes_with("tester_guardado")
+    with patch("tutorai.persistence.requests.get", side_effect=requests.ConnectionError("paused")):
+        persistence.restore_on_startup()
+        persistence.retry_restore_if_needed()  # records the startup state
+
+    users.create_student("alumna_nueva", "pw", "1º ESO")  # someone signs up offline
+    persistence._last_retry_time = 0.0
+    with patch("tutorai.persistence.requests.get", return_value=_response(200, remote)):
+        assert persistence.retry_restore_if_needed() == "conflict"
+
+    assert users.username_exists("alumna_nueva")  # kept, not overwritten
+    assert not users.username_exists("tester_guardado")
+    assert not persistence.uploads_enabled()  # the backup isn't overwritten either
+    assert "Reboot" in persistence.get_last_error()
+    with patch("tutorai.persistence.requests.get") as mock_get:
+        assert persistence.retry_restore_if_needed() is None  # stops retrying
+    mock_get.assert_not_called()
+
+
+def test_no_retry_when_the_startup_restore_worked(configured):
+    with patch("tutorai.persistence.requests.get", return_value=_response(404)):
+        persistence.restore_on_startup()
+    with patch("tutorai.persistence.requests.get") as mock_get:
+        assert persistence.retry_restore_if_needed() is None
+    mock_get.assert_not_called()

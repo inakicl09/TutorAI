@@ -5,15 +5,17 @@ remember to do it.
 
 Two independent paths do the deleting, because each one covers a case
 the other can't:
-- app.py calls close_site_if_over() at the very top of every page load on
-  the test site. From the end date on, it wipes the local database,
+- app.py checks is_project_over() and calls wipe_everything() at the
+  very top of every page load on the test site. From the end date on, it wipes the local database,
   uploaded documents and key file, deletes every backup in Supabase,
   turns backups off for good, and shows only a "the project has ended"
   page -- nothing can be restored, logged into or stored again.
 - A daily GitHub Actions workflow (.github/workflows/delete-test-data.yml)
   runs `python -m tutorai.project_end`, which deletes the Supabase
   backups on/after the end date even if nobody ever opens the site again
-  (a sleeping Streamlit app runs no code).
+  (a sleeping Streamlit app runs no code). Every run also calls Supabase
+  (touch_supabase), which keeps the free project from being paused for
+  a week of inactivity.
 
 Both are idempotent: running them again after everything is gone just
 finds nothing to delete.
@@ -112,8 +114,29 @@ def wipe_everything() -> Optional[str]:
     return None
 
 
+def touch_supabase() -> list[str]:
+    """Make real requests to the Supabase project, so the free plan sees it
+    as active and doesn't pause it after a week (which already happened
+    once: a paused project stops the sites saving). Lists the backup bucket
+    (raising on failure, so a broken setup turns the daily GitHub run red
+    and GitHub emails the owner) and, best effort, calls the database's
+    REST endpoint. Returns the backup objects found."""
+    paths = _list_backup_objects()
+    try:
+        requests.get(
+            f"{config.SUPABASE_URL}/rest/v1/",
+            headers=persistence._auth_headers(),
+            timeout=REQUEST_TIMEOUT_SECONDS,
+        )
+    except requests.RequestException:
+        pass  # the storage listing above already counts as activity
+    return paths
+
+
 def main() -> None:
-    """Entry point for the daily GitHub Actions workflow."""
+    """Entry point for the daily GitHub Actions workflow: keeps Supabase
+    awake every day, and deletes the test site's backups on/after the end
+    date."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--dry-run",
@@ -126,8 +149,9 @@ def main() -> None:
         raise SystemExit("SUPABASE_URL / SUPABASE_SERVICE_KEY / SUPABASE_BUCKET are not set.")
 
     print(f"End date: {end_date().isoformat()} | project over: {is_project_over()}")
+    found = touch_supabase()  # every run, not only on the end date
+    print(f"Supabase reachable (keeps the free project awake): {len(found)} backup object(s).")
     if args.dry_run:
-        found = delete_all_backups(dry_run=True)
         print(f"Dry run: {len(found)} backup object(s) would be deleted on the end date.")
         return
     if not is_project_over():

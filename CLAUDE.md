@@ -567,6 +567,23 @@ a live check showed old password copies surviving a push.
     on the admin main menu, so an empty DB can never overwrite the backup.
   - A `data/tutorai.db.backup-ok` marker tells a process restarted in the
     same container that its local copy is trusted.
+  - **Automatic reconnection** (`retry_restore_if_needed`, called on every
+    page load in `app.py`). This was added 2026-12-11 after the free
+    Supabase project paused for inactivity. The test site then restarted
+    during the pause: the restore got HTTP 544, the site ran with 0
+    students and saved nothing until the user rebooted it.
+    - After a failed startup restore, page loads retry at most every
+      `RESTORE_RETRY_INTERVAL_SECONDS` (60).
+    - The backup is loaded only if the local DB file's signature is
+      unchanged since the first page load after startup
+      (`_offline_baseline`), i.e. nobody signed up, chatted or logged in
+      meanwhile.
+    - Otherwise it returns "conflict": uploads stay off, retrying stops, and
+      the admin sees a message asking for a manual Reboot. Neither side's
+      data is overwritten.
+    - Simulated end to end against a fake Supabase that goes from 544 to up:
+      the site goes from 0 students plus a warning to 25 students with
+      backups on, at the next page load.
   - Accepts both Supabase key styles: `sb_secret_...` goes in the `apikey`
     header only, and the legacy JWT `service_role` key also goes as a
     Bearer token.
@@ -709,9 +726,13 @@ of it applies to the full demo.
     (no login at all) and `st.stop()`s. `st.set_page_config` moved to the
     top of `app.py` for this.
   - GitHub Actions: `.github/workflows/delete-test-data.yml` runs daily
-    with `python -m tutorai.project_end`. It's a no-op before the date,
-    and deletes every bucket object on or after it, even if the sleeping
-    app is never opened. It needs repo secrets `SUPABASE_URL`,
+    with `python -m tutorai.project_end`. Every run calls
+    `touch_supabase()`, which lists the bucket and calls `/rest/v1/`, to
+    keep the free project from pausing after 7 inactive days. It deletes
+    every bucket object on or after the end date, even if the sleeping
+    app is never opened. Before 2026-12-11 the job returned before
+    contacting Supabase on non-end dates, which is why the project paused.
+    A failed listing turns the run red, and GitHub emails the owner. It needs repo secrets `SUPABASE_URL`,
     `SUPABASE_SERVICE_KEY` and `SUPABASE_BUCKET`, which the user adds by
     hand (no `gh` CLI on this Mac). Manual "Run workflow" defaults to
     `--dry-run`, which only lists.

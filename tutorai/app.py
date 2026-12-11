@@ -111,6 +111,12 @@ prepare_demo_data()
 if config.PUBLIC_TEST_MODE:
     users.forget_all_encrypted_passwords()
 
+# If this server started while Supabase was unreachable (e.g. the free
+# project was paused), keep retrying on page loads, about once a minute,
+# and reconnect by itself once it's back -- see persistence.py. A no-op
+# when backups are working or not configured.
+persistence.retry_restore_if_needed()
+
 if "username" not in st.session_state:
     st.session_state.username = None
 if "chats_loaded" not in st.session_state:
